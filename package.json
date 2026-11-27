@@ -9,7 +9,7 @@
         "format:write": "biome format ./resources/js --write"
     },
     "devDependencies": {
-        "@biomejs/biome": "2.5.14",
+        "@biomejs/biome": "2.6.8",
         "@headlessui/react": "^2.0.4",
         "@heroicons/react": "^2.1.4",
         "@inertiajs/react": "^3.0",
@@ -28,7 +28,7 @@
         "clsx": "^2.0.0",
         "concurrently": "^10.0.4",
         "date-fns": "^4.1.0",
-        "framer-motion": "^13.1.0",
+        "framer-motion": "^14.14.0",
         "jotai": "^2.12.1",
         "js-cookie": "^3.0.5",
         "ky": "^2.0.2",
