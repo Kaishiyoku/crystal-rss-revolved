@@ -23,25 +23,142 @@ import {
 import { useDateFormatter } from '@/Hooks/useDateFormatter';
 import ky from '@/Utils/ky';
 import LoadingIcon from '@/Components/Icons/LoadingIcon';
+import { useKy } from '@/Hooks/useKy';
 
-export default function FeedItemCard({
-	feedItem,
-	ref,
-}: {
+type FeedItemCardImageProps = {
 	feedItem: FeedItem;
-	ref: RefObject<HTMLDivElement> | ((el: HTMLDivElement) => void);
-}) {
-	const { t } = useLaravelReactI18n();
+};
+
+function FeedItemCardImage({ feedItem }: FeedItemCardImageProps) {
+	if (feedItem.has_image && feedItem.image_url) {
+		return (
+			<ImageWithBlurHash
+				src={feedItem.image_url}
+				alt=""
+				blurHash={feedItem.blur_hash}
+				className="w-full @md:w-40 aspect-16/9 rounded-lg"
+			/>
+		);
+	}
+
+	return (
+		<ImagePlaceholder className="w-full @md:w-40 aspect-16/9 rounded-lg" />
+	);
+}
+
+type FeedItemCardPostedAtProps = {
+	feedItem: FeedItem;
+};
+
+function FeedItemCardPostedAt({ feedItem }: FeedItemCardPostedAtProps) {
 	const { formatDateTime } = useDateFormatter();
 
+	return (
+		<div className="flex space-x-2 pb-0.5">
+			<CalendarDaysIcon className="size-4" />
+			<div>{formatDateTime(feedItem.posted_at)}</div>
+		</div>
+	);
+}
+
+type FeedItemCardFeedNameProps = {
+	feedItem: FeedItem;
+};
+
+function FeedItemCardFeedName({ feedItem }: FeedItemCardFeedNameProps) {
+	return (
+		<div className="flex space-x-2 text-sm text-muted">
+			{feedItem.feed.favicon_url ? (
+				<img
+					loading="lazy"
+					src={feedItem.feed.favicon_url}
+					alt={feedItem.feed.name}
+					className="size-4 rounded-full"
+				/>
+			) : (
+				<RssIcon className="size-5" />
+			)}
+
+			<div>{feedItem.feed.name}</div>
+		</div>
+	);
+}
+
+type FeedItemCardDescriptionProps = {
+	feedItem: FeedItem;
+};
+
+function FeedItemCardDescription({ feedItem }: FeedItemCardDescriptionProps) {
+	if (!feedItem.description) {
+		return null;
+	}
+
+	return (
+		<div className="grow">
+			<div
+				className="text-muted overflow-hidden line-clamp-6 xl:line-clamp-3 hyphens-auto break-words"
+				lang={feedItem.feed.language}
+			>
+				{feedItem.description}
+			</div>
+		</div>
+	);
+}
+
+type FeedItemCardActionsProps = {
+	feedItem: FeedItem;
+	processing: boolean;
+	toggleRead: () => Promise<void>;
+};
+
+function FeedItemCardActions({
+	feedItem,
+	processing,
+	toggleRead,
+}: FeedItemCardActionsProps) {
+	const { t } = useLaravelReactI18n();
+
+	return (
+		<div className="grow @xs:flex items-end lg:justify-end space-x-2 pt-4">
+			<Button
+				onClick={toggleRead}
+				disabled={processing}
+				className="w-full lg:w-auto"
+				plain
+			>
+				{processing ? (
+					<LoadingIcon />
+				) : feedItem.read_at ? (
+					<EyeSlashIcon />
+				) : (
+					<EyeIcon />
+				)}
+
+				{feedItem.read_at ? t('Read') : t('Unread')}
+			</Button>
+
+			<Button href={feedItem.url} className="w-full lg:w-auto" plain external>
+				<ArrowTopRightOnSquareIcon />
+
+				{t('Show article')}
+			</Button>
+		</div>
+	);
+}
+
+type FeedItemCardProps = {
+	feedItem: FeedItem;
+	ref: RefObject<HTMLDivElement> | ((el: HTMLDivElement) => void);
+};
+
+export default function FeedItemCard({ feedItem, ref }: FeedItemCardProps) {
 	const [internalFeedItem, setInternalFeedItem] = useState(feedItem);
-	const [processing, setProcessing] = useState(false);
+
+	const { processing, fetchJson } = useKy();
 
 	const setUnreadFeedsAtomValue = useSetAtom(unreadFeedsAtom);
 
-	const toggle = () => {
-		setProcessing(true);
-
+	const toggleRead = async () => {
 		const url = internalFeedItem.read_at
 			? route(
 					'mark-feed-item-as-unread',
@@ -52,15 +169,10 @@ export default function FeedItemCard({
 					internalFeedItem as unknown as RouteParams<'mark-feed-item-as-read'>,
 				);
 
-		void ky
-			.put(url)
-			.json<FeedItem>()
-			.then((updatedFeedItem) => {
-				setUnreadFeedsAtomValue(updateUnreadFeedByFeedItem(updatedFeedItem));
+		const updatedFeedItem = await fetchJson<FeedItem>(ky.put(url));
 
-				setInternalFeedItem(updatedFeedItem);
-			})
-			.finally(() => setProcessing(false));
+		setUnreadFeedsAtomValue(updateUnreadFeedByFeedItem(updatedFeedItem));
+		setInternalFeedItem(updatedFeedItem);
 	};
 
 	return (
@@ -76,84 +188,25 @@ export default function FeedItemCard({
 			<div className="flex flex-col @md:flex-row h-full">
 				<div className="flex flex-col grow-0 mb-4 @md:mb-0 @md:mr-4">
 					<div className="pb-4">
-						{internalFeedItem.has_image && internalFeedItem.image_url ? (
-							<ImageWithBlurHash
-								src={internalFeedItem.image_url}
-								alt=""
-								blurHash={internalFeedItem.blur_hash}
-								className="w-full @md:w-40 aspect-16/9 rounded-lg"
-							/>
-						) : (
-							<ImagePlaceholder className="w-full @md:w-40 aspect-16/9 rounded-lg" />
-						)}
+						<FeedItemCardImage feedItem={internalFeedItem} />
 					</div>
 
 					<div className="pb-2 text-sm text-muted">
-						<div className="flex space-x-2 pb-0.5">
-							<CalendarDaysIcon className="size-4" />
-							<div>{formatDateTime(internalFeedItem.posted_at)}</div>
-						</div>
-
-						<div className="flex space-x-2 text-sm text-muted">
-							{internalFeedItem.feed.favicon_url ? (
-								<img
-									loading="lazy"
-									src={internalFeedItem.feed.favicon_url}
-									alt={internalFeedItem.feed.name}
-									className="size-4 rounded-full"
-								/>
-							) : (
-								<RssIcon className="size-5" />
-							)}
-
-							<div>{internalFeedItem.feed.name}</div>
-						</div>
+						<FeedItemCardPostedAt feedItem={internalFeedItem} />
+						<FeedItemCardFeedName feedItem={internalFeedItem} />
 					</div>
 				</div>
 
 				<div className="grow flex flex-col min-w-0">
 					<Heading level={2}>{internalFeedItem.title}</Heading>
 
-					{internalFeedItem.description && (
-						<div className="grow">
-							<div
-								className="text-muted overflow-hidden line-clamp-6 xl:line-clamp-3 hyphens-auto break-words"
-								lang={internalFeedItem.feed.language}
-							>
-								{internalFeedItem.description}
-							</div>
-						</div>
-					)}
+					<FeedItemCardDescription feedItem={internalFeedItem} />
 
-					<div className="grow @xs:flex items-end lg:justify-end space-x-2 pt-4">
-						<Button
-							onClick={toggle}
-							disabled={processing}
-							className="w-full lg:w-auto"
-							plain
-						>
-							{processing ? (
-								<LoadingIcon />
-							) : internalFeedItem.read_at ? (
-								<EyeSlashIcon />
-							) : (
-								<EyeIcon />
-							)}
-
-							{internalFeedItem.read_at ? t('Read') : t('Unread')}
-						</Button>
-
-						<Button
-							href={feedItem.url}
-							className="w-full lg:w-auto"
-							plain
-							external
-						>
-							<ArrowTopRightOnSquareIcon />
-
-							{t('Show article')}
-						</Button>
-					</div>
+					<FeedItemCardActions
+						feedItem={internalFeedItem}
+						processing={processing}
+						toggleRead={toggleRead}
+					/>
 				</div>
 			</div>
 		</div>
