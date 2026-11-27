@@ -30,19 +30,21 @@ type FeedItemCardImageProps = {
 };
 
 function FeedItemCardImage({ feedItem }: FeedItemCardImageProps) {
-	if (feedItem.has_image && feedItem.image_url) {
-		return (
-			<ImageWithBlurHash
-				src={feedItem.image_url}
-				alt=""
-				blurHash={feedItem.blur_hash}
-				className="w-full @md:w-40 aspect-16/9 rounded-lg"
-			/>
-		);
-	}
+	const classes = 'w-full @md:w-40 @max-md:h-32 aspect-16/9 rounded-lg';
 
 	return (
-		<ImagePlaceholder className="w-full @md:w-40 aspect-16/9 rounded-lg" />
+		<div>
+			{feedItem.has_image && feedItem.image_url ? (
+				<ImageWithBlurHash
+					src={feedItem.image_url}
+					alt=""
+					blurHash={feedItem.blur_hash}
+					className={classes}
+				/>
+			) : (
+				<ImagePlaceholder className={classes} />
+			)}
+		</div>
 	);
 }
 
@@ -96,7 +98,7 @@ function FeedItemCardDescription({ feedItem }: FeedItemCardDescriptionProps) {
 	return (
 		<div className="grow">
 			<div
-				className="text-muted overflow-hidden line-clamp-6 xl:line-clamp-3 hyphens-auto break-words"
+				className="text-muted overflow-hidden line-clamp-4 @xl:line-clamp-3 hyphens-auto break-words @max-md:text-sm"
 				lang={feedItem.feed.language}
 			>
 				{feedItem.description}
@@ -119,7 +121,7 @@ function FeedItemCardActions({
 	const { t } = useLaravelReactI18n();
 
 	return (
-		<div className="grow @xs:flex items-end lg:justify-end space-x-2 pt-4">
+		<div className="grow @xs:flex items-end lg:justify-end gap-2 pt-4">
 			<Button
 				onClick={toggleRead}
 				disabled={processing}
@@ -186,19 +188,23 @@ export default function FeedItemCard({ feedItem, ref }: FeedItemCardProps) {
 			)}
 		>
 			<div className="flex flex-col @md:flex-row h-full">
-				<div className="flex flex-col grow-0 mb-4 @md:mb-0 @md:mr-4">
-					<div className="pb-4">
-						<FeedItemCardImage feedItem={internalFeedItem} />
-					</div>
+				<div className="flex flex-col gap-2 @lg:gap-4 grow-0 @md:mb-0 @md:mr-4">
+					<FeedItemCardImage feedItem={internalFeedItem} />
 
-					<div className="pb-2 text-sm text-muted">
+					<Heading level={2} className="@md:hidden">
+						{internalFeedItem.title}
+					</Heading>
+
+					<div className="text-sm text-muted">
 						<FeedItemCardPostedAt feedItem={internalFeedItem} />
 						<FeedItemCardFeedName feedItem={internalFeedItem} />
 					</div>
 				</div>
 
-				<div className="grow flex flex-col min-w-0">
-					<Heading level={2}>{internalFeedItem.title}</Heading>
+				<div className="grow flex flex-col min-w-0 @max-md:pt-2">
+					<Heading level={2} className="@max-md:hidden">
+						{internalFeedItem.title}
+					</Heading>
 
 					<FeedItemCardDescription feedItem={internalFeedItem} />
 
