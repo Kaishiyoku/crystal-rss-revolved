@@ -1,7 +1,7 @@
 import { useLaravelReactI18n } from 'laravel-react-internationalization';
 import { router } from '@inertiajs/react';
 import type { PageProps } from '@/types';
-import { useSetAtom } from 'jotai/index';
+import { useSetAtom } from 'jotai';
 import { unreadFeedsAtom } from '@/Stores/unreadFeedsAtom';
 import { useEffect } from 'react';
 

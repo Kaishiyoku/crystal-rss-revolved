@@ -1,4 +1,4 @@
-import type { WritableAtom } from 'jotai/index';
+import type { WritableAtom } from 'jotai';
 import type { ReactNode } from 'react';
 import { useHydrateAtoms } from 'jotai/utils';
 
