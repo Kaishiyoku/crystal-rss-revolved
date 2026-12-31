@@ -1,18 +1,17 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, InfiniteScroll, router } from '@inertiajs/react';
+import {Head, InfiniteScroll, router} from '@inertiajs/react';
 import FeedItemCard from '@/Components/FeedItemCard';
-import { useLaravelReactI18n } from 'laravel-react-internationalization';
-import { EmptyState } from '@/Components/EmptyState';
-import type { PageProps } from '@/types';
+import {useLaravelReactI18n} from 'laravel-react-internationalization';
+import {EmptyState} from '@/Components/EmptyState';
+import type {PageProps} from '@/types';
 import type CursorPagination from '@/types/CursorPagination';
 import MarkAllAsReadButton from '@/Components/MarkAllAsReadButton';
-import { NewspaperIcon } from '@heroicons/react/24/outline';
-import type { FeedItem } from '@/types/generated/models';
-import { useAtomValue } from 'jotai';
-import { totalNumberOfFeedItemsAtom } from '@/Stores/unreadFeedsAtom';
+import {NewspaperIcon} from '@heroicons/react/24/outline';
+import type {FeedItem} from '@/types/generated/models';
 import LoadingIcon from '@/Components/Icons/LoadingIcon';
-import { useEffect, useRef, useState } from 'react';
-import { useHotkeys } from 'react-hotkeys-hook';
+import {useEffect, useRef, useState} from 'react';
+import {useHotkeys} from 'react-hotkeys-hook';
+import {isEmpty} from 'ramda';
 
 type DashboardPageProps = PageProps & {
 	feedItems: CursorPagination<FeedItem>;
@@ -64,10 +63,6 @@ export default function Dashboard({ feedItems, ...props }: DashboardPageProps) {
 	useHotkeys('k', focusPrev);
 	useHotkeys('j', focusNext);
 
-	const totalNumberOfFeedItemsAtomValue = useAtomValue(
-		totalNumberOfFeedItemsAtom,
-	);
-
 	// biome-ignore lint/correctness/useExhaustiveDependencies(feedItems): we want to run this when feedItems change
 	useEffect(() => {
 		router.reload({ only: ['unreadFeeds'] });
@@ -77,19 +72,8 @@ export default function Dashboard({ feedItems, ...props }: DashboardPageProps) {
 		<AuthenticatedLayout
 			auth={props.auth}
 			errors={props.errors}
-			header={
-				<>
-					{t('Dashboard')}
-
-					<small className="text-muted pl-2">
-						{tChoice(
-							'dashboard.unread_articles',
-							totalNumberOfFeedItemsAtomValue,
-						)}
-					</small>
-				</>
-			}
-			actions={totalNumberOfFeedItemsAtomValue > 0 && <MarkAllAsReadButton />}
+			header={t('Dashboard')}
+			actions={!isEmpty(feedItems.data) && <MarkAllAsReadButton />}
 		>
 			<Head title="Dashboard" />
 

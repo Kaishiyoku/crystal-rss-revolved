@@ -60,9 +60,9 @@ dataset('validation', [
         'The email field must be a valid email address.',
     ],
     'overly long email' => [
-        $makeData(email: Str::random(248).'@test.de'),
+        $makeData(email: Str::repeat('a', 121).'@test.de'),
         false,
-        'The email field must not be greater than 255 characters.',
+        'The email field must not be greater than 128 characters.',
     ],
     'email of own user' => [
         $makeData(email: fakeUserEmail()),
