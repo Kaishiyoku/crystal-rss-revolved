@@ -1,24 +1,24 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import {Head, InfiniteScroll, router} from '@inertiajs/react';
+import { Head, InfiniteScroll, router } from '@inertiajs/react';
 import FeedItemCard from '@/Components/FeedItemCard';
-import {useLaravelReactI18n} from 'laravel-react-internationalization';
-import {EmptyState} from '@/Components/EmptyState';
-import type {PageProps} from '@/types';
+import { useLaravelReactI18n } from 'laravel-react-internationalization';
+import { EmptyState } from '@/Components/EmptyState';
+import type { PageProps } from '@/types';
 import type CursorPagination from '@/types/CursorPagination';
 import MarkAllAsReadButton from '@/Components/MarkAllAsReadButton';
-import {NewspaperIcon} from '@heroicons/react/24/outline';
-import type {FeedItem} from '@/types/generated/models';
+import { NewspaperIcon } from '@heroicons/react/24/outline';
+import type { FeedItem } from '@/types/generated/models';
 import LoadingIcon from '@/Components/Icons/LoadingIcon';
-import {useEffect, useRef, useState} from 'react';
-import {useHotkeys} from 'react-hotkeys-hook';
-import {isEmpty} from 'ramda';
+import { useEffect, useRef, useState } from 'react';
+import { useHotkeys } from 'react-hotkeys-hook';
+import { isEmpty } from 'ramda';
 
 type DashboardPageProps = PageProps & {
 	feedItems: CursorPagination<FeedItem>;
 };
 
 export default function Dashboard({ feedItems, ...props }: DashboardPageProps) {
-	const { t, tChoice } = useLaravelReactI18n();
+	const { t } = useLaravelReactI18n();
 
 	const [focusedItemIndex, setFocusedItemIndex] = useState<number | null>(null);
 

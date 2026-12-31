@@ -48,7 +48,6 @@ class HandleInertiaRequests extends Middleware
                 ? fn () => $request->user()->feeds()
                     ->select(['id', 'name', 'favicon_url'])
                     ->whereHas('feedItems', fn (Builder $query) => $query->unread()) /** @phpstan-ignore-line */
-                    ->withCount(['feedItems' => fn (Builder $query) => $query->unread()]) /** @phpstan-ignore-line */
                     ->get()
                 : null,
         ]);

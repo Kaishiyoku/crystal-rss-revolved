@@ -1,6 +1,6 @@
 import type Breadcrumb from '@/types/Breadcrumb';
 import type { User } from '@/types/generated/models';
-import type ShortFeedWithFeedItemsCount from '@/types/models/ShortFeedWithFeedItemsCount';
+import ShortFeed from '@/types/models/ShortFeed';
 
 export type BasePageProps = {
 	errors: object;
@@ -16,7 +16,7 @@ export type PageProps<
 		breadcrumbs?: Breadcrumb[];
 		monthsAfterPruningFeedItems: number;
 		selectedFeedId: number | null;
-		unreadFeeds: ShortFeedWithFeedItemsCount[];
+		unreadFeeds: ShortFeed[];
 	};
 
 export type WelcomeProps = PageProps & {

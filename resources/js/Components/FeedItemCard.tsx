@@ -15,11 +15,6 @@ import {
 import { ImagePlaceholder, ImageWithBlurHash } from '@/Components/Image';
 import type { FeedItem } from '@/types/generated/models';
 import { Heading } from '@/Components/Heading';
-import { useSetAtom } from 'jotai';
-import {
-	unreadFeedsAtom,
-	updateUnreadFeedByFeedItem,
-} from '@/Stores/unreadFeedsAtom';
 import { useDateFormatter } from '@/Hooks/useDateFormatter';
 import ky from '@/Utils/ky';
 import LoadingIcon from '@/Components/Icons/LoadingIcon';
@@ -158,8 +153,6 @@ export default function FeedItemCard({ feedItem, ref }: FeedItemCardProps) {
 
 	const { processing, fetchJson } = useKy();
 
-	const setUnreadFeedsAtomValue = useSetAtom(unreadFeedsAtom);
-
 	const toggleRead = async () => {
 		const url = internalFeedItem.read_at
 			? route(
@@ -173,7 +166,6 @@ export default function FeedItemCard({ feedItem, ref }: FeedItemCardProps) {
 
 		const updatedFeedItem = await fetchJson<FeedItem>(ky.put(url));
 
-		setUnreadFeedsAtomValue(updateUnreadFeedByFeedItem(updatedFeedItem));
 		setInternalFeedItem(updatedFeedItem);
 	};
 
