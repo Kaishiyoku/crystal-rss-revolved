@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Inertia\Middleware;
 use Tighten\Ziggy\Ziggy;
 
@@ -42,7 +43,7 @@ class HandleInertiaRequests extends Middleware
                     'location' => $request->url(),
                 ]);
             },
-            'monthsAfterPruningFeedItems' => fn () => $request->user() ? config('app.months_after_pruning_feed_items') : null,
+            'monthsAfterPruningFeedItems' => fn () => $request->user() ? Str::of(config('app.months_after_pruning_feed_items'))->toInteger() : null,
             'selectedFeedId' => $request->user() ? $request->integer('feed_id') : null,
             'unreadFeeds' => $request->user()
                 ? fn () => $request->user()->feeds()
